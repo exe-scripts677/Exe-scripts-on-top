@@ -1,0 +1,94 @@
+--[[
+    ExeBootstrapper
+    Auto-detects the current game by PlaceId and executes the mapped script.
+--]]
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+repeat task.wait() until game.PlaceId ~= 0
+
+local SUPPORTED_GAMES = {
+    -- Blade Ball
+    [16281300371] = "https://raw.githubusercontent.com/exe-scripts677/Exe-scripts-on-top/refs/heads/main/Exe-Hub-Blade-Ball.lua",
+
+    -- Murder Mystery 2
+    [142823291]   = "https://raw.githubusercontent.com/exe-scripts677/Exe-scripts-on-top/refs/heads/main/Exe-Hub%20-Murder-Mystery-2.lua",
+
+    -- Arsenal
+    [286090429]   = "https://raw.githubusercontent.com/exe-scripts677/Exe-scripts-on-top/refs/heads/main/obfuscated.lua.txt",
+
+    -- MMSD
+    [12355337193] = "https://raw.githubusercontent.com/exe-scripts677/Exe-scripts-on-top/refs/heads/main/Exe-hub-mvsd.lua",
+}
+
+local FALLBACK_URL = nil
+
+local StarterGui = game:GetService("StarterGui")
+
+local function notify(title, text)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = title,
+            Text = text,
+            Duration = 5,
+        })
+    end)
+end
+
+local function executeScriptFromUrl(url, placeId)
+    if not url then return false end
+
+    local fetchOk, response = pcall(function()
+        return game:HttpGet(url)
+    end)
+
+    if not fetchOk then
+        warn(("[ExeBootstrapper] HTTP fetch failed for PlaceId %d: %s"):format(placeId, tostring(response)))
+        notify("ExeBootstrapper", "Failed to download script.")
+        return false
+    end
+
+    if type(response) == "string" and response:sub(1, 9) == "<!DOCTYPE" then
+        warn(("[ExeBootstrapper] Got HTML instead of Lua for PlaceId %d - check the URL/filename."):format(placeId))
+        notify("ExeBootstrapper", "Bad URL (404?) - check console.")
+        return false
+    end
+
+    local chunk, compileErr = loadstring(response)
+
+    if not chunk then
+        warn(("[ExeBootstrapper] Failed to compile script for PlaceId %d: %s"):format(placeId, tostring(compileErr)))
+        notify("ExeBootstrapper", "Script compilation error.")
+        return false
+    end
+
+    local runOk, runErr = pcall(chunk)
+
+    if not runOk then
+        warn(("[ExeBootstrapper] Runtime error in script for PlaceId %d: %s"):format(placeId, tostring(runErr)))
+        notify("ExeBootstrapper", "Script runtime error.")
+        return false
+    end
+
+    return true
+end
+
+local function main()
+    local currentPlaceId = game.PlaceId
+    local targetUrl = SUPPORTED_GAMES[currentPlaceId]
+
+    if targetUrl then
+        notify("ExeBootstrapper", ("Detected game (PlaceId: %d). Executing script..."):format(currentPlaceId))
+        executeScriptFromUrl(targetUrl, currentPlaceId)
+    elseif FALLBACK_URL then
+        notify("ExeBootstrapper", ("Game not in list (PlaceId: %d). Running fallback..."):format(currentPlaceId))
+        executeScriptFromUrl(FALLBACK_URL, currentPlaceId)
+    else
+        notify("ExeBootstrapper", ("Game not supported (PlaceId: %d)."):format(currentPlaceId))
+        warn(("[ExeBootstrapper] No script mapped for PlaceId: %d"):format(currentPlaceId))
+    end
+end
+
+main()
