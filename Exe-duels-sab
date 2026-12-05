@@ -4776,18 +4776,18 @@ setBatAimbotVisual = setBatAimbotVisual
 setAntiBatBypassLockVisual = setAntiBatBypassLockVisual
 
 function GetCurrentSpeedMode()
-    if laggerCarryActive or laggerModeEnabled then return "Lagger"
+    if laggerCarryActive or laggerModeEnabled then return "Custom Mode"
     elseif carrySpeedActive then return "Carry"
     else return "Normal" end
 end
 function GetBatAimbotSpeed()
     local mode = GetCurrentSpeedMode()
-    if mode == "Lagger" then return tonumber(LAGGER_AIMBOT_SPEED) or 40
+    if mode == "Custom Mode" or mode == "Lagger" then return tonumber(LAGGER_AIMBOT_SPEED) or 40
     else return tonumber(AIMBOT_SPEED) or 58 end
 end
 function GetAntiBypassAimbotSpeed()
     local mode = GetCurrentSpeedMode()
-    if mode == "Lagger" then return tonumber(AceAntiBypassLaggerAimbotSpeed) or 40
+    if mode == "Custom Mode" or mode == "Lagger" then return tonumber(AceAntiBypassLaggerAimbotSpeed) or 40
     else return tonumber(AceAntiBypassAimbotSpeed) or 58 end
 end
 function FindAimbotBat() return ensureBatEquipped() end
@@ -6617,8 +6617,8 @@ local function clearPersistentConns() for _,c in ipairs(_persistentConns) do pca
 
 refreshSpeedModeLabel=function()
     if modeValLbl then
-        if laggerCarryActive or (laggerModeEnabled and carrySpeedActive) then modeValLbl.Text="Lagger Carry"
-        elseif laggerModeEnabled then modeValLbl.Text="Lagger"
+        if laggerCarryActive or (laggerModeEnabled and carrySpeedActive) then modeValLbl.Text="Custom Carry"
+        elseif laggerModeEnabled then modeValLbl.Text="Custom Mode"
         elseif carrySpeedActive then modeValLbl.Text="Carry"
         else modeValLbl.Text="Normal" end
     end
@@ -8766,11 +8766,11 @@ local function createStealBar()
     local _sbScale = tonumber(stealBarScale) or 1
     if _sbScale < 0.5 then _sbScale = 0.5 elseif _sbScale > 1.2 then _sbScale = 1.2 end
     stealBarScale = _sbScale
-    bar.Size = UDim2.new(0, 320, 0, 56)
+    bar.Size = UDim2.new(0, 240, 0, 48)
     do
         local p = stealBarPos
         if type(p) == "table" and p.sx ~= nil then bar.Position = UDim2.new(p.sx, p.ox, p.sy, p.oy)
-        else bar.Position = UDim2.new(0.5, -math.floor(160 * _sbScale), 0, 28) end
+        else bar.Position = UDim2.new(0.5, -math.floor(120 * _sbScale), 0, 28) end
     end
     local barScale = Instance.new("UIScale", bar)
     barScale.Name = "StealBarScale"
@@ -8800,13 +8800,13 @@ local function createStealBar()
     Instance.new("UICorner", bannerFrame).CornerRadius = UDim.new(0, 9)
     progressRadLbl = Instance.new("TextLabel", bannerFrame)
     progressRadLbl.Name = "BannerLabel"
-    progressRadLbl.Size = UDim2.new(1, -54, 1, 0)
-    progressRadLbl.Position = UDim2.new(0, 10, 0, 0)
+    progressRadLbl.Size = UDim2.new(1, -42, 1, 0)
+    progressRadLbl.Position = UDim2.new(0, 36, 0, 0)
     progressRadLbl.BackgroundTransparency = 1
     progressRadLbl.Text = "Exe Duels  •  Ping: 0ms  •  FPS: 0"
     progressRadLbl.TextColor3 = COL_WHITE
-    progressRadLbl.Font = Enum.Font.GothamBold
-    progressRadLbl.TextSize = 9
+    progressRadLbl.Font = Enum.Font.LuckiestGuy
+    progressRadLbl.TextSize = 10
     progressRadLbl.TextXAlignment = Enum.TextXAlignment.Left
     progressRadLbl.TextYAlignment = Enum.TextYAlignment.Center
     progressRadLbl.ZIndex = 83
@@ -8846,6 +8846,15 @@ local function createStealBar()
     progressFill.BorderSizePixel = 0
     progressFill.ZIndex = 83
     Instance.new("UICorner", progressFill).CornerRadius = UDim.new(0, 6)
+    local stealLogo = Instance.new("ImageLabel", bar)
+    stealLogo.Name = "StealLogo"
+    stealLogo.Size = UDim2.fromOffset(26, 26)
+    stealLogo.Position = UDim2.fromOffset(8, 4)
+    stealLogo.BackgroundTransparency = 1
+    stealLogo.Image = "rbxassetid://122867778380903"
+    stealLogo.ScaleType = Enum.ScaleType.Fit
+    stealLogo.ZIndex = 90
+    Instance.new("UICorner", stealLogo).CornerRadius = UDim.new(0, 6)
     stealBarFrame = bar
     local function getPingMsLocal()
         if type(getPingMs) == "function" then
@@ -9024,8 +9033,8 @@ local function buildMobileButtons()
         {key="autoRight",   label="AUTO\nRIGHT",    toggle=true,  exclusive=true},
         {key="tpDown",      label="TP\nDOWN",       toggle=false, exclusive=false},
         {key="carrySpeed",  label="CARRY\nSPD",     toggle=true,  exclusive=false},
-        {key="lagger",      label="LAGGER\nMODE",   toggle=true,  exclusive=false},
-        {key="laggerCarry", label="LAGGER\nCARRY",  toggle=true,  exclusive=false},
+        {key="lagger",      label="CUSTOM\nMODE",   toggle=true,  exclusive=false},
+        {key="laggerCarry", label="CUSTOM\nCARRY",  toggle=true,  exclusive=false},
     }
     local COLS=2
     local totalW=(COLS*(BTN_SIZE+BTN_GAP))-BTN_GAP
@@ -9342,7 +9351,7 @@ local function buildGui()
     local gui=Instance.new("ScreenGui");gui.Name="K7Duels";gui.ResetOnSpawn=false;gui.DisplayOrder=10;gui.IgnoreGuiInset=true
     parentGui(gui)
     mainGuiRef = gui
-    local W, H = 300, 420
+    local W, H = 340, 460
     mainFrame=Instance.new("Frame",gui);mainFrame.Name="Main"
     mainFrame.Size=UDim2.new(0,W,0,H);mainFrame.AnchorPoint=Vector2.new(0.5,0.5);mainFrame.Position=UDim2.new(0.5,0,0.5,0)
     do
@@ -9350,9 +9359,9 @@ local function buildGui()
         outline.Name = "ExeDuelsOutline"
         outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         outline.LineJoinMode = Enum.LineJoinMode.Round
-        outline.Thickness = 2
+        outline.Thickness = 1.4
         outline.Color = Color3.fromRGB(255,255,255)
-        outline.Transparency = 0.1
+        outline.Transparency = 0.35
         outline.Parent = mainFrame
         local grad = Instance.new("UIGradient")
         grad.Color = ColorSequence.new({
@@ -9371,10 +9380,10 @@ local function buildGui()
         end)
     end
 
-    mainFrame.BackgroundColor3=BG
-    mainFrame.BackgroundTransparency=0
+    mainFrame.BackgroundColor3=Color3.fromRGB(14,14,16)
+    mainFrame.BackgroundTransparency=0.12
     mainFrame.BorderSizePixel=0;mainFrame.ClipsDescendants=true;mainFrame.ZIndex=5
-    Instance.new("UICorner",mainFrame).CornerRadius=UDim.new(0,12)
+    Instance.new("UICorner",mainFrame).CornerRadius=UDim.new(0,20)
     local mfStroke=Instance.new("UIStroke",mainFrame)
     mfStroke.Color=Color3.fromRGB(0,0,0);mfStroke.Thickness=2;mfStroke.Transparency=0
     local mainUiScale = Instance.new("UIScale", mainFrame)
@@ -9582,42 +9591,54 @@ local function buildGui()
         end))
     end
     pcall(function() applyCustomBg(selectedBgId, bgOpacity) end)
-    local headerH = 40
+    local headerH = 58
     local header=Instance.new("Frame",mainFrame)
     header.Name = "Header"
     header.Size=UDim2.new(1,0,0,headerH)
-    header.BackgroundColor3=BG;header.BorderSizePixel=0;header.ZIndex=6
+    header.BackgroundColor3=Color3.fromRGB(14,14,16)
+    header.BackgroundTransparency=0.35
+    header.BorderSizePixel=0;header.ZIndex=6
     local headerUic=Instance.new("UICorner",header)
-    headerUic.CornerRadius=UDim.new(0,12)
+    headerUic.CornerRadius=UDim.new(0,20)
     headerRef = header
     local headerFix=Instance.new("Frame",mainFrame)
     headerFix.Name = "HeaderFix"
-    headerFix.Size=UDim2.new(1,0,0,14);headerFix.Position=UDim2.new(0,0,0,headerH-12)
-    headerFix.BackgroundColor3=BG;headerFix.BorderSizePixel=0;headerFix.ZIndex=5
+    headerFix.Size=UDim2.new(1,0,0,16);headerFix.Position=UDim2.new(0,0,0,headerH-14)
+    headerFix.BackgroundColor3=Color3.fromRGB(14,14,16)
+    headerFix.BackgroundTransparency=0.35
+    headerFix.BorderSizePixel=0;headerFix.ZIndex=5
     headerFixRef = headerFix
     pcall(function()
         if type(applyCustomBg) == "function" then
             applyCustomBg(selectedBgId, bgOpacity)
         end
     end)
-    local accentTick=Instance.new("Frame",header)
-    accentTick.Size=UDim2.new(0,3,0,16);accentTick.Position=UDim2.new(0,10,0.5,-8)
-    accentTick.BackgroundColor3=PINK;accentTick.BorderSizePixel=0;accentTick.ZIndex=8
-    Instance.new("UICorner",accentTick).CornerRadius=UDim.new(1,0)
+    -- Logo image
+    local logoTile=Instance.new("ImageLabel",header)
+    logoTile.Name="LogoTile"
+    logoTile.Size=UDim2.fromOffset(34,34)
+    logoTile.Position=UDim2.fromOffset(14,12)
+    logoTile.BackgroundColor3=Color3.fromRGB(20,20,22)
+    logoTile.BackgroundTransparency=0.2
+    logoTile.BorderSizePixel=0
+    logoTile.Image="rbxassetid://122867778380903"
+    logoTile.ScaleType=Enum.ScaleType.Fit
+    logoTile.ZIndex=9
+    Instance.new("UICorner",logoTile).CornerRadius=UDim.new(0,10)
     local hDivider=Instance.new("Frame",mainFrame)
-    hDivider.Size=UDim2.new(1,-20,0,1);hDivider.Position=UDim2.new(0,10,0,headerH)
-    hDivider.BackgroundColor3=Color3.fromRGB(55,55,55);hDivider.BackgroundTransparency=0.35;hDivider.BorderSizePixel=0;hDivider.ZIndex=7
+    hDivider.Size=UDim2.new(1,-24,0,1);hDivider.Position=UDim2.new(0,12,0,headerH)
+    hDivider.BackgroundColor3=Color3.fromRGB(55,55,55);hDivider.BackgroundTransparency=0.55;hDivider.BorderSizePixel=0;hDivider.ZIndex=7
     dragHandle(header)
     local titleLbl=Instance.new("TextLabel",header)
-    titleLbl.Size=UDim2.new(1,-120,0,18);titleLbl.Position=UDim2.new(0,18,0,4)
-    titleLbl.BackgroundTransparency=1;titleLbl.Text="Exe Duels"
-    titleLbl.TextColor3=WHITE;titleLbl.Font=Enum.Font.GothamMedium
-    titleLbl.TextSize=13;titleLbl.TextXAlignment=Enum.TextXAlignment.Left;titleLbl.ZIndex=8
+    titleLbl.Size=UDim2.new(1,-140,0,20);titleLbl.Position=UDim2.new(0,56,0,10)
+    titleLbl.BackgroundTransparency=1;titleLbl.Text="EXE DUELS"
+    titleLbl.TextColor3=Color3.fromRGB(245,245,248);titleLbl.Font=Enum.Font.LuckiestGuy
+    titleLbl.TextSize=18;titleLbl.TextXAlignment=Enum.TextXAlignment.Left;titleLbl.ZIndex=8
     local discSmall=Instance.new("TextLabel",header)
-    discSmall.Size=UDim2.new(0,120,0,12);discSmall.Position=UDim2.new(0,18,0,22)
-    discSmall.BackgroundTransparency=1;discSmall.Text="Made By ExeLikesLua"
-    discSmall.TextColor3=Color3.fromRGB(160,160,160);discSmall.Font=Enum.Font.Gotham
-    discSmall.TextSize=9;discSmall.TextXAlignment=Enum.TextXAlignment.Left;discSmall.ZIndex=8
+    discSmall.Size=UDim2.new(0,160,0,14);discSmall.Position=UDim2.new(0,56,0,30)
+    discSmall.BackgroundTransparency=1;discSmall.Text="discord.gg/sAAZf3Tv6p"
+    discSmall.TextColor3=Color3.fromRGB(150,150,158);discSmall.Font=Enum.Font.Gotham
+    discSmall.TextSize=10;discSmall.TextXAlignment=Enum.TextXAlignment.Left;discSmall.ZIndex=8
     local pingFpsLbl=Instance.new("TextLabel",header)
     pingFpsLbl.Size=UDim2.new(0,88,0,12);pingFpsLbl.Position=UDim2.new(1,-122,0,14)
     pingFpsLbl.BackgroundTransparency=1;pingFpsLbl.Text="-- ms  ·  -- fps"
@@ -9661,8 +9682,8 @@ local function buildGui()
     end)
     local closeBtn=Instance.new("TextButton",header)
     closeBtn.Size=UDim2.new(0,22,0,22);closeBtn.Position=UDim2.new(1,-30,0.5,-11)
-    closeBtn.BackgroundColor3=Color3.fromRGB(40,40,40);closeBtn.BorderSizePixel=0
-    closeBtn.Text="–";closeBtn.TextColor3=Color3.fromRGB(200,200,200)
+    closeBtn.BackgroundColor3=Color3.fromRGB(36,36,40);closeBtn.BorderSizePixel=0
+    closeBtn.Text="–";closeBtn.TextColor3=Color3.fromRGB(230,230,235)
     closeBtn.Font=Enum.Font.GothamMedium;closeBtn.TextSize=14;closeBtn.ZIndex=10
     Instance.new("UICorner",closeBtn).CornerRadius=UDim.new(0,6)
     local miniBtn=Instance.new("TextButton",gui)
@@ -9705,6 +9726,9 @@ local function buildGui()
             while MiniCircle and MiniCircle.Parent do
                 a = (a + 3) % 360
                 g.Rotation = a
+                if miniStroke and miniStroke.Parent then
+                    miniStroke.Color = Color3.fromRGB(255, 255, 255)
+                end
                 task.wait(0.03)
             end
         end)
@@ -9725,20 +9749,23 @@ local function buildGui()
     MiniLabel.Text="Exe Duels"
     MiniLabel.TextColor3=Color3.fromRGB(255,255,255)
     MiniLabel.TextTransparency=0
-    MiniLabel.Font=Enum.Font.GothamBold
-    MiniLabel.TextSize=13
+    MiniLabel.Font=Enum.Font.LuckiestGuy
+    MiniLabel.TextSize=14
     MiniLabel.TextScaled=false
     MiniLabel.TextXAlignment=Enum.TextXAlignment.Center
     MiniLabel.TextYAlignment=Enum.TextYAlignment.Center
     MiniLabel.ZIndex=23
     pcall(function() if type(applyCustomBg)=="function" then applyCustomBg(selectedBgId, bgOpacity) end end)
 
+    -- Keep stroke white so UIGradient outline animation stays visible (black kills the gradient)
     miniBtn.MouseEnter:Connect(function()
-        TweenService:Create(miniStroke,TweenInfo.new(0.16),{Transparency=0,Color=Color3.fromRGB(0,0,0)}):Play()
+        TweenService:Create(miniStroke,TweenInfo.new(0.16),{Transparency=0}):Play()
     end)
     miniBtn.MouseLeave:Connect(function()
-        TweenService:Create(miniStroke,TweenInfo.new(0.18),{Transparency=0,Color=Color3.fromRGB(0,0,0)}):Play()
+        TweenService:Create(miniStroke,TweenInfo.new(0.18),{Transparency=0.15}):Play()
     end)
+    -- Restore outline color if anything else overwrote it
+    miniStroke.Color = Color3.fromRGB(255,255,255)
 
     do
         local mdn,mds,msp,moved=false,nil,nil,false
@@ -9764,16 +9791,18 @@ local function buildGui()
         end)
     end
     closeBtn.MouseButton1Click:Connect(function() mainFrame.Visible=false;miniBtn.Visible=true end)
-    local TAB_H = 30
+    local TAB_H = 36
     local contentFrameY = headerH + TAB_H + 1
     local contentH = H - contentFrameY
     local tabBar = Instance.new("Frame", mainFrame)
     tabBar.Name = "TabBar"
     tabBar.Size = UDim2.new(1, 0, 0, TAB_H)
     tabBar.Position = UDim2.new(0, 0, 0, headerH)
-    tabBar.BackgroundColor3 = BG
+    tabBar.BackgroundColor3 = Color3.fromRGB(22,22,26)
+    tabBar.BackgroundTransparency = 0.25
     tabBar.BorderSizePixel = 0
     tabBar.ZIndex = 9
+    Instance.new("UICorner", tabBar).CornerRadius = UDim.new(1, 0)
     tabBarRef = tabBar
     pcall(function() if type(applyCustomBg)=="function" then applyCustomBg(selectedBgId, bgOpacity) end end)
     local tabBarDivider = Instance.new("Frame", mainFrame)
@@ -9783,7 +9812,7 @@ local function buildGui()
     tabBarDivider.BackgroundTransparency = 0.4
     tabBarDivider.BorderSizePixel = 0
     tabBarDivider.ZIndex = 10
-    local tabNames = {"Main", "Combat", "Visual", "Keybinds", "Settings"}
+    local tabNames = {"Main", "Combat", "Visual", "Settings", "Keybinds"}
     local tabPages = {}
     local tabButtons = {}
     local currentTab = "Main"
@@ -9834,8 +9863,9 @@ local function buildGui()
         end
         for n, btn in pairs(tabButtons) do
             local active = (n == name)
-            btn.TextColor3 = active and WHITE or Color3.fromRGB(160,160,160)
-            btn.BackgroundTransparency = 1
+            btn.TextColor3 = active and Color3.fromRGB(245,245,248) or Color3.fromRGB(150,150,155)
+            btn.BackgroundTransparency = active and 0.15 or 1
+            btn.BackgroundColor3 = Color3.fromRGB(40,40,44)
             local underline = btn:FindFirstChild("Underline")
             if underline then
                 underline.BackgroundTransparency = active and 0 or 1
@@ -9847,16 +9877,19 @@ local function buildGui()
     for i, name in ipairs(tabNames) do
         local btn = Instance.new("TextButton", tabBar)
         btn.Name = "Tab_" .. name
-        btn.Size = UDim2.new(tabBtnW, -2, 1, -2)
-        btn.Position = UDim2.new(tabBtnW * (i - 1), 1, 0, 1)
+        btn.Size = UDim2.new(tabBtnW, -4, 1, -6)
+        btn.Position = UDim2.new(tabBtnW * (i - 1), 2, 0, 3)
+        btn.BackgroundColor3 = Color3.fromRGB(28,28,32)
         btn.BackgroundTransparency = 1
         btn.BorderSizePixel = 0
-        btn.Text = name
-        btn.TextColor3 = Color3.fromRGB(160,160,160)
-        btn.Font = Enum.Font.GothamMedium
+        local _tabDisp = ({Main="SPEED", Combat="COMBAT", Visual="VISUAL", Keybinds="BINDS", Settings="SYSTEM"})[name] or string.upper(name)
+        btn.Text = _tabDisp
+        btn.TextColor3 = Color3.fromRGB(160,160,165)
+        btn.Font = Enum.Font.LuckiestGuy
         btn.TextSize = 11
         btn.AutoButtonColor = false
         btn.ZIndex = 11
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
         local underline = Instance.new("Frame", btn)
         underline.Name = "Underline"
         underline.Size = UDim2.new(0.42, 0, 0, 2)
@@ -10117,36 +10150,37 @@ local function buildGui()
     local contentFrame = tabPages["Main"]
     local function mkSectionLbl(parent, txt)
         local spacer=Instance.new("Frame",parent)
-        spacer.Size=UDim2.new(1,0,0,10);spacer.BackgroundTransparency=1;spacer.LayoutOrder=#parent:GetChildren()
+        spacer.Size=UDim2.new(1,0,0,12);spacer.BackgroundTransparency=1;spacer.LayoutOrder=#parent:GetChildren()
         local row=Instance.new("Frame",parent)
-        row.Size=UDim2.new(1,0,0,14);row.BackgroundTransparency=1;row.LayoutOrder=#parent:GetChildren()
+        row.Size=UDim2.new(1,0,0,16);row.BackgroundTransparency=1;row.LayoutOrder=#parent:GetChildren()
+        local dot=Instance.new("Frame",row)
+        dot.Size=UDim2.fromOffset(5,5);dot.Position=UDim2.new(0,2,0.5,-2)
+        dot.BackgroundColor3=Color3.fromRGB(220,220,225);dot.BorderSizePixel=0;dot.ZIndex=9
+        Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
         local l=Instance.new("TextLabel",row)
-        l.Size=UDim2.new(1,0,1,0);l.BackgroundTransparency=1
-        l.Text=txt;l.TextColor3=Color3.fromRGB(230,230,230)
-        l.Font=Enum.Font.GothamMedium;l.TextSize=10
+        l.Size=UDim2.new(1,-20,1,0);l.Position=UDim2.new(0,12,0,0);l.BackgroundTransparency=1
+        l.Text=string.upper(tostring(txt or ""));l.TextColor3=Color3.fromRGB(175,175,180)
+        l.Font=Enum.Font.LuckiestGuy;l.TextSize=11
         l.TextXAlignment=Enum.TextXAlignment.Left;l.ZIndex=9
         local line=Instance.new("Frame",row)
-        line.Size=UDim2.new(1,-(#txt*6+12),0,1);line.Position=UDim2.new(0,#txt*6+10,0.5,0)
-        line.BackgroundColor3=Color3.fromRGB(55,55,55);line.BackgroundTransparency=0.35;line.BorderSizePixel=0;line.ZIndex=9
+        local tw = math.min(120, (#txt*7)+20)
+        line.Size=UDim2.new(1,-(tw+18),0,1);line.Position=UDim2.new(0,tw+14,0.5,0)
+        line.BackgroundColor3=Color3.fromRGB(60,60,66);line.BackgroundTransparency=0.4;line.BorderSizePixel=0;line.ZIndex=9
         local sp2=Instance.new("Frame",parent)
-        sp2.Size=UDim2.new(1,0,0,3);sp2.BackgroundTransparency=1;sp2.LayoutOrder=#parent:GetChildren()
+        sp2.Size=UDim2.new(1,0,0,4);sp2.BackgroundTransparency=1;sp2.LayoutOrder=#parent:GetChildren()
     end
     local bgAwareFrames = {}
     local function mkRow(parent, h)
         local f=Instance.new("Frame",parent)
         f.Size=UDim2.new(1,0,0,h or 34)
-        f.BackgroundColor3=Color3.fromRGB(20,20,20);f.BorderSizePixel=0;f.ZIndex=8
+        f.BackgroundColor3=Color3.fromRGB(28,28,32);f.BorderSizePixel=0;f.ZIndex=8
         f.LayoutOrder=#parent:GetChildren()
         f:SetAttribute("BgAware", true)
-        if selectedBgId ~= "" and selectedBgId ~= "0" then
-            f.BackgroundTransparency = 0.55
-        else
-            f.BackgroundTransparency = 0.15
-        end
+        f.BackgroundTransparency = 0.22
         table.insert(bgAwareFrames, f)
         local stroke=Instance.new("UIStroke",f)
-        stroke.Color=Color3.fromRGB(55,55,55);stroke.Thickness=1;stroke.Transparency=0.65
-        Instance.new("UICorner",f).CornerRadius=UDim.new(0,6)
+        stroke.Color=Color3.fromRGB(70,70,76);stroke.Thickness=1;stroke.Transparency=0.55
+        Instance.new("UICorner",f).CornerRadius=UDim.new(0,12)
         local spacer=Instance.new("Frame",parent)
         spacer.Size=UDim2.new(1,0,0,3);spacer.BackgroundTransparency=1
         spacer.LayoutOrder=#parent:GetChildren()+1
@@ -10162,25 +10196,25 @@ local function buildGui()
     end
     local function mkPill(row)
         local pill=Instance.new("Frame",row)
-        pill.Size=UDim2.new(0,36,0,18);pill.Position=UDim2.new(1,-46,0.5,-9)
-        pill.BackgroundColor3=OFF;pill.BorderSizePixel=0;pill.ZIndex=9
+        pill.Size=UDim2.new(0,42,0,22);pill.Position=UDim2.new(1,-52,0.5,-11)
+        pill.BackgroundColor3=Color3.fromRGB(40,40,44);pill.BorderSizePixel=0;pill.ZIndex=9
         Instance.new("UICorner",pill).CornerRadius=UDim.new(1,0)
         local pStroke=Instance.new("UIStroke",pill)
-        pStroke.Name="PillStroke";pStroke.Color=ROW_BORDER;pStroke.Thickness=1;pStroke.Transparency=0.55
+        pStroke.Name="PillStroke";pStroke.Color=Color3.fromRGB(80,80,86);pStroke.Thickness=1;pStroke.Transparency=0.45
         local dot=Instance.new("Frame",pill)
-        dot.Size=UDim2.new(0,12,0,12);dot.Position=UDim2.new(0,3,0.5,-6)
-        dot.BackgroundColor3=GRAY;dot.BorderSizePixel=0;dot.ZIndex=10
+        dot.Size=UDim2.new(0,16,0,16);dot.Position=UDim2.new(0,3,0.5,-8)
+        dot.BackgroundColor3=Color3.fromRGB(220,220,225);dot.BorderSizePixel=0;dot.ZIndex=10
         Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
         return pill,dot
     end
     local function animPill(pill, dot, on)
-        TweenService:Create(pill,TweenInfo.new(0.14,Enum.EasingStyle.Quad),{BackgroundColor3=on and WHITE or OFF}):Play()
+        TweenService:Create(pill,TweenInfo.new(0.14,Enum.EasingStyle.Quad),{BackgroundColor3=on and Color3.fromRGB(235,235,240) or Color3.fromRGB(40,40,44)}):Play()
         TweenService:Create(dot,TweenInfo.new(0.14,Enum.EasingStyle.Quad),{
-            Position=on and UDim2.new(1,-15,0.5,-6) or UDim2.new(0,3,0.5,-6),
-            BackgroundColor3=on and PINK or GRAY
+            Position=on and UDim2.new(1,-19,0.5,-8) or UDim2.new(0,3,0.5,-8),
+            BackgroundColor3=on and Color3.fromRGB(18,18,20) or Color3.fromRGB(220,220,225)
         }):Play()
         local ps=pill:FindFirstChild("PillStroke")
-        if ps then TweenService:Create(ps,TweenInfo.new(0.14),{Transparency=on and 0.35 or 0.55, Color=on and PINK or ROW_BORDER}):Play() end
+        if ps then TweenService:Create(ps,TweenInfo.new(0.14),{Transparency=on and 0.25 or 0.45, Color=on and Color3.fromRGB(255,255,255) or Color3.fromRGB(80,80,86)}):Play() end
     end
     local function mkToggle(parent, txt, cb)
         local row=mkRow(parent,34);mkLabel(row,txt)
@@ -10554,9 +10588,9 @@ local function buildGui()
     mkSectionLbl(pg,"Normal Mode")
     normalBox=mkBoxRow(pg,"Normal Speed",NS,function(v) if v>0 and v<=500 then NS=v end;saveConfig() end)
     carryBox=mkBoxRow(pg,"Carry Speed",CS,function(v) if v>0 and v<=500 then CS=v end;saveConfig() end)
-    mkSectionLbl(pg,"Lagger Mode")
-    laggerBox=mkBoxRow(pg,"Lagger Speed",LAGGER_SPEED,function(v) if v>0 and v<=500 then LAGGER_SPEED=v end;saveConfig() end)
-    laggerCarryBox=mkBoxRow(pg,"Lagger Carry Speed",LAGGER_CARRY_SPEED,function(v) if v>0 and v<=500 then LAGGER_CARRY_SPEED=v end;saveConfig() end)
+    mkSectionLbl(pg,"Custom Mode")
+    laggerBox=mkBoxRow(pg,"Custom Mode Speed",LAGGER_SPEED,function(v) if v>0 and v<=500 then LAGGER_SPEED=v end;saveConfig() end)
+    laggerCarryBox=mkBoxRow(pg,"Custom Carry Speed",LAGGER_CARRY_SPEED,function(v) if v>0 and v<=500 then LAGGER_CARRY_SPEED=v end;saveConfig() end)
 
     mkSectionLbl(pg,"Speed Modes")
     setCarrySpeedVisual=mkToggle(pg,"Carry Speed On",function(on)
@@ -10566,14 +10600,14 @@ local function buildGui()
         if setLaggerCarryVisual then setLaggerCarryVisual(laggerCarryActive==true or (laggerModeEnabled and carrySpeedActive)) end
         saveConfig()
     end)
-    setLaggerModeVisual=mkToggle(pg,"Lagger Mode On",function(on)
+    setLaggerModeVisual=mkToggle(pg,"Custom Mode On",function(on)
         if on ~= (laggerModeEnabled==true) then toggleLaggerMode() end
         if setCarrySpeedVisual then setCarrySpeedVisual(carrySpeedActive==true) end
         if setLaggerModeVisual then setLaggerModeVisual(laggerModeEnabled==true) end
         if setLaggerCarryVisual then setLaggerCarryVisual(laggerCarryActive==true or (laggerModeEnabled and carrySpeedActive)) end
         saveConfig()
     end)
-    setLaggerCarryVisual=mkToggle(pg,"Lagger Carry On",function(on)
+    setLaggerCarryVisual=mkToggle(pg,"Custom Carry On",function(on)
         local cur = laggerCarryActive==true or (laggerModeEnabled and carrySpeedActive)
         if on ~= cur then toggleLaggerCarryMode() end
         if setCarrySpeedVisual then setCarrySpeedVisual(carrySpeedActive==true) end
@@ -10858,532 +10892,7 @@ local function buildGui()
     -- Visual tab
     pg=tabPages["Visual"]
     -- Avatar Changer port (native Visual-tab controls)
-    mkSectionLbl(pg,"AVATAR CHANGER")
-    local avatarPortOpen = false
-    local avatarPortBody = Instance.new("Frame", pg)
-    avatarPortBody.Name = "AvatarChangerPort"
-    avatarPortBody.Size = UDim2.new(1, 0, 0, 0)
-    avatarPortBody.BackgroundColor3 = Color3.fromRGB(27,27,27)
-    avatarPortBody.BackgroundTransparency = 0.08
-    avatarPortBody.ClipsDescendants = false
-    avatarPortBody.LayoutOrder = 2
-    avatarPortBody.Visible = false
-    avatarPortBody.ZIndex = 20
-    Instance.new("UICorner", avatarPortBody).CornerRadius = UDim.new(0, 6)
-    -- Detach from the scrolling Visual page: this is a standalone modal.
-    avatarPortBody.Parent = mainFrame
-    avatarPortBody.AnchorPoint = Vector2.new(0.5, 0.5)
-    avatarPortBody.Position = UDim2.new(0.5, 0, 0.5, 0)
-    avatarPortBody.Size = UDim2.new(0, 360, 0, 340)
-    avatarPortBody.ZIndex = 100
-    local avatarPortGui = Instance.new("ScreenGui")
-    avatarPortGui.Name = "VisibleHubAvatarChanger"
-    avatarPortGui.ResetOnSpawn = false
-    avatarPortGui.IgnoreGuiInset = true
-    avatarPortGui.DisplayOrder = 10000
-    avatarPortGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
-    avatarPortGui.Parent = LP:WaitForChild("PlayerGui")
-    avatarPortBody.Parent = avatarPortGui
-    avatarPortBody.BackgroundColor3 = Color3.fromRGB(13,13,13)
-    avatarPortBody.BackgroundTransparency = 0
-    local pickerFrame = Instance.new("Frame")
-    pickerFrame.Name = "AvatarCatalogPicker"
-    pickerFrame.Size = UDim2.new(0, 360, 0, 430)
-    pickerFrame.Position = UDim2.new(0.5, -180, 0.5, -215)
-    pickerFrame.BackgroundColor3 = Color3.fromRGB(13,13,13)
-    pickerFrame.BorderSizePixel = 0
-    pickerFrame.Visible = false
-    pickerFrame.ZIndex = 1000
-    pickerFrame.Parent = avatarPortGui
-    Instance.new("UICorner", pickerFrame).CornerRadius = UDim.new(0, 10)
-    local AvatarPortInput = game:GetService("UserInputService")
-    local function makeDraggable(frame, handle)
-        local dragging, dragStart, startPos
-        handle = handle or frame
-        handle.InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                dragging = true
-                dragStart = input.Position
-                startPos = frame.Position
-                input.Changed:Connect(function()
-                    if input.UserInputState == Enum.UserInputState.End then dragging = false end
-                end)
-            end
-        end)
-        AvatarPortInput.InputChanged:Connect(function(input)
-            if not dragging then return end
-            if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
-            local delta = input.Position - dragStart
-            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end)
-    end
-    makeDraggable(pickerFrame)
-    makeDraggable(avatarPortBody)
-    local pickerTitle = Instance.new("TextLabel", pickerFrame)
-    pickerTitle.Size = UDim2.new(1, -50, 0, 34)
-    pickerTitle.Position = UDim2.new(0, 14, 0, 8)
-    pickerTitle.BackgroundTransparency = 1
-    pickerTitle.Text = "Select Avatar Item"
-    pickerTitle.TextColor3 = WHITE
-    pickerTitle.Font = Enum.Font.GothamBold
-    pickerTitle.TextSize = 15
-    pickerTitle.TextXAlignment = Enum.TextXAlignment.Left
-    pickerTitle.ZIndex = 1001
-    local pickerClose = Instance.new("TextButton", pickerFrame)
-    pickerClose.Size = UDim2.new(0, 30, 0, 26)
-    pickerClose.Position = UDim2.new(1, -40, 0, 10)
-    pickerClose.Text = "X"
-    pickerClose.TextColor3 = WHITE
-    pickerClose.BackgroundColor3 = Color3.fromRGB(51,51,51)
-    pickerClose.ZIndex = 1001
-    Instance.new("UICorner", pickerClose).CornerRadius = UDim.new(0, 6)
-    pickerClose.MouseButton1Click:Connect(function() pickerFrame.Visible = false end)
-    local pickerSearch = Instance.new("TextBox", pickerFrame)
-    pickerSearch.Size = UDim2.new(1, -28, 0, 34)
-    pickerSearch.Position = UDim2.new(0, 14, 0, 50)
-    pickerSearch.PlaceholderText = "Search..."
-    pickerSearch.Text = ""
-    pickerSearch.TextColor3 = WHITE
-    pickerSearch.BackgroundColor3 = Color3.fromRGB(30,30,30)
-    pickerSearch.ZIndex = 1001
-    Instance.new("UICorner", pickerSearch).CornerRadius = UDim.new(0, 7)
-    local pickerHint = Instance.new("TextLabel", pickerFrame)
-    pickerHint.Size = UDim2.new(1, -28, 0, 80)
-    pickerHint.Position = UDim2.new(0, 14, 0, 96)
-    pickerHint.BackgroundTransparency = 1
-    pickerHint.Text = "Type an item name to search the catalog.\nSelect an item to equip it visually."
-    pickerHint.TextColor3 = Color3.fromRGB(194,194,194)
-    pickerHint.TextWrapped = true
-    pickerHint.TextSize = 13
-    pickerHint.ZIndex = 1001
-    local pickerResults = Instance.new("ScrollingFrame", pickerFrame)
-    pickerResults.Size = UDim2.new(1, -28, 1, -145)
-    pickerResults.Position = UDim2.new(0, 14, 0, 135)
-    pickerResults.BackgroundTransparency = 1
-    pickerResults.BorderSizePixel = 0
-    pickerResults.ScrollBarThickness = 4
-    pickerResults.CanvasSize = UDim2.new(0, 0, 0, 0)
-    pickerResults.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    pickerResults.ZIndex = 1001
-    local pickerResultsLayout = Instance.new("UIGridLayout", pickerResults)
-    pickerResultsLayout.CellSize = UDim2.new(0, 104, 0, 124)
-    pickerResultsLayout.CellPadding = UDim2.new(0, 7, 0, 7)
-    pickerResultsLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    local pickerCategory = nil
-    local selectedByCategory = _G._VisibleAvatarPortSelectedByCategory or {}
-    _G._VisibleAvatarPortSelectedByCategory = selectedByCategory
-    local function equipRominaStyle(itemId, itemType, itemName)
-        local character = LP.Character
-        if not character then return false end
-        local ok, applied = pcall(function()
-            local objects = game:GetObjects("rbxassetid://" .. tostring(itemId))
-            if not objects or not objects[1] then return false end
-            local item = objects[1]
-            if item:IsA("Folder") or item:IsA("Model") then
-                item = item:FindFirstChildOfClass("Accessory") or item:FindFirstChildOfClass("Shirt") or item:FindFirstChildOfClass("Pants") or item:FindFirstChildOfClass("ShirtGraphic")
-            end
-            if not item then return false end
-            if item:IsA("Shirt") then
-                for _, c in ipairs(character:GetChildren()) do if c:IsA("Shirt") then c:Destroy() end end
-                item.Name = "VisibleShirt"
-                item.Parent = character
-                return true
-            elseif item:IsA("Pants") then
-                for _, c in ipairs(character:GetChildren()) do if c:IsA("Pants") then c:Destroy() end end
-                item.Name = "VisiblePants"
-                item.Parent = character
-                return true
-            elseif item:IsA("ShirtGraphic") then
-                for _, c in ipairs(character:GetChildren()) do if c:IsA("ShirtGraphic") then c:Destroy() end end
-                item.Name = "VisibleTShirt"
-                item.Parent = character
-                return true
-            elseif item:IsA("Accessory") then
-                local handle = item:FindFirstChild("Handle")
-                if not handle then return false end
-                local attachment = handle:FindFirstChildOfClass("Attachment")
-                local targetPart = character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart")
-                local targetAttachment
-                if attachment then
-                    for _, part in ipairs(character:GetChildren()) do
-                        if part:IsA("BasePart") then
-                            targetAttachment = part:FindFirstChild(attachment.Name)
-                            if targetAttachment then targetPart = part break end
-                        end
-                    end
-                end
-                if not targetPart then return false end
-                item.Name = "Visible" .. tostring(itemName or "Accessory")
-                item.Parent = character
-                handle.CFrame = targetPart.CFrame
-                for _, child in ipairs(handle:GetChildren()) do
-                    if child:IsA("Weld") or child:IsA("ManualWeld") or child:IsA("WeldConstraint") then child:Destroy() end
-                end
-                local weld = Instance.new("Weld")
-                weld.Part0 = handle
-                weld.Part1 = targetPart
-                if attachment and targetAttachment then weld.C0 = attachment.CFrame; weld.C1 = targetAttachment.CFrame end
-                weld.Parent = handle
-                return true
-            end
-            return false
-        end)
-        return ok and applied == true
-    end
-    local function removeRominaStyle(categoryName, saved)
-        local character = LP.Character
-        if not character then return end
-        local itemName = saved and saved.name or ""
-        for _, child in ipairs(character:GetChildren()) do
-            if categoryName == "Shirts" and child:IsA("Shirt") and child.Name == "VisibleShirt" then
-                child:Destroy()
-            elseif categoryName == "Pants" and child:IsA("Pants") and child.Name == "VisiblePants" then
-                child:Destroy()
-            elseif categoryName == "T-Shirts" and child:IsA("ShirtGraphic") and child.Name == "VisibleTShirt" then
-                child:Destroy()
-            elseif child:IsA("Accessory") and child.Name == "Visible" .. itemName then
-                child:Destroy()
-      end
-    end
-    _G._VisibleAvatarPortRestore = function()
-        local enabledMap = _G._VisibleAvatarPortEnabled or {}
-        local selectedMap = _G._VisibleAvatarPortSelectedByCategory or {}
-        for categoryName, saved in pairs(selectedMap) do
-            if enabledMap[categoryName] == true and saved and saved.id then
-                pcall(equipRominaStyle, saved.id, nil, saved.name)
-            end
-        end
-    end
-    end
-    local avatarVisualOverlay = nil
-    local avatarVisualConn = nil
-    local function clearAvatarVisualOverlay()
-        if avatarVisualConn then pcall(function() avatarVisualConn:Disconnect() end) end
-        avatarVisualConn = nil
-        if avatarVisualOverlay then pcall(function() avatarVisualOverlay:Destroy() end) end
-        avatarVisualOverlay = nil
-    end
-    local function applyAvatarVisualOverlay(desc)
-        clearAvatarVisualOverlay()
-        local char = LP.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not (char and hum and desc) then return end
-        local ok, model = pcall(function()
-            return Players:CreateHumanoidModelFromDescriptionAsync(desc, hum.RigType)
-        end)
-        if not ok or not model then
-            pickerHint.Visible = true
-            pickerHint.Text = "Could not create visual item:\n" .. tostring(model)
-            warn("[Exe Duels] Could not create avatar visual model: " .. tostring(model))
-            return
-        end
-        model.Name = "VisibleAvatarItems"
-        model.Parent = workspace
-        for _, obj in ipairs(model:GetDescendants()) do
-            if obj:IsA("Humanoid") or obj:IsA("Animator") or obj:IsA("Script") or obj:IsA("LocalScript") then
-                obj:Destroy()
-            elseif obj:IsA("BasePart") then
-                obj.Anchored = true
-                obj.CanCollide = false
-                obj.CanTouch = false
-                obj.CanQuery = false
-                obj.Massless = true
-                if obj.Parent and obj.Parent:IsA("Model") and obj.Name ~= "Handle" then
-                    obj.Transparency = 1
-                end
-            end
-        end
-        avatarVisualOverlay = model
-        pickerHint.Visible = true
-        pickerHint.Text = "Item selected. Visual overlay created."
-        avatarVisualConn = RunService.RenderStepped:Connect(function()
-            if avatarVisualOverlay and avatarVisualOverlay.Parent and LP.Character then
-                avatarVisualOverlay:PivotTo(LP.Character:GetPivot())
-            end
-        end)
-    end
-    local function clearPickerResults()
-        for _, child in ipairs(pickerResults:GetChildren()) do
-            if not child:IsA("UIListLayout") and not child:IsA("UIGridLayout") then child:Destroy() end
-        end
-    end
-    pickerSearch.FocusLost:Connect(function(enter)
-        if not enter or pickerSearch.Text == "" then return end
-        clearPickerResults()
-        pickerHint.Text = "Searching catalog..."
-        task.spawn(function()
-            local ok, pages = pcall(function()
-                local params = CatalogSearchParams.new()
-                params.SearchKeyword = pickerSearch.Text
-                params.Limit = 30
-                local typeMap = {
-                    HairAccessory = Enum.AvatarAssetType.HairAccessory,
-                    HatAccessory = Enum.AvatarAssetType.Hat,
-                    FaceAccessory = Enum.AvatarAssetType.FaceAccessory,
-                    Shirt = Enum.AvatarAssetType.Shirt,
-                    Pants = Enum.AvatarAssetType.Pants,
-                    FrontAccessory = Enum.AvatarAssetType.FrontAccessory,
-                    BackAccessory = Enum.AvatarAssetType.BackAccessory,
-                    WaistAccessory = Enum.AvatarAssetType.WaistAccessory,
-                }
-                if pickerCategory and typeMap[pickerCategory[2]] then
-                    params.AssetTypes = {typeMap[pickerCategory[2]]}
-                end
-                return game:GetService("AvatarEditorService"):SearchCatalogAsync(params)
-            end)
-            if not ok or not pages then
-                pickerHint.Text = "Catalog search unavailable in this client."
-                return
-            end
-            local okPage, items = pcall(function() return pages:GetCurrentPage() end)
-            if not okPage or type(items) ~= "table" or #items == 0 then
-                pickerHint.Text = "No catalog items found."
-                return
-            end
-            pickerHint.Text = "Select an item"
-            pickerHint.Visible = false
-            for _, item in ipairs(items) do
-                local id = tonumber(item.Id or item.AssetId)
-                if id then
-                    local result = Instance.new("TextButton", pickerResults)
-                    result.Size = UDim2.new(0, 104, 0, 124)
-                    result.BackgroundColor3 = Color3.fromRGB(30,30,30)
-                    result.TextColor3 = WHITE
-                    result.Text = ""
-                    result.ZIndex = 1002
-                    Instance.new("UICorner", result).CornerRadius = UDim.new(0, 6)
-                    local thumb = Instance.new("ImageLabel", result)
-                    thumb.Size = UDim2.new(1, -12, 0, 86)
-                    thumb.Position = UDim2.new(0, 6, 0, 6)
-                    thumb.BackgroundTransparency = 1
-                    thumb.Image = "rbxthumb://type=Asset&id=" .. tostring(id) .. "&w=150&h=150"
-                    thumb.ScaleType = Enum.ScaleType.Fit
-                    thumb.ZIndex = 1003
-                    local nameLabel = Instance.new("TextLabel", result)
-                    nameLabel.Size = UDim2.new(1, -8, 0, 30)
-                    nameLabel.Position = UDim2.new(0, 4, 1, -34)
-                    nameLabel.BackgroundTransparency = 1
-                    nameLabel.Text = tostring(item.Name or "Catalog item")
-                    nameLabel.TextColor3 = Color3.fromRGB(235, 200, 55)
-                    nameLabel.TextSize = 8
-                    nameLabel.TextWrapped = true
-                    nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
-                    nameLabel.ZIndex = 1003
-                    result.MouseButton1Click:Connect(function()
-                        _G._VisibleAvatarPortSelectedId = id
-                        _G._VisibleAvatarPortSelectedName = tostring(item.Name or "")
-                        if pickerCategory then selectedByCategory[pickerCategory[1]] = {id = id, name = tostring(item.Name or "")} end
-                        _G._VisibleAvatarPortSelectedByCategory = selectedByCategory
-                        local char = LP.Character
-                        local hum = char and char:FindFirstChildOfClass("Humanoid")
-                        if hum then
-                            pickerCategory = pickerCategory or {"Hair", "HairAccessory"}
-                            local ok, desc = pcall(function() return hum:GetAppliedDescription() end)
-                            if ok and desc then
-                                local prop = pickerCategory[2]
-                                if prop == "HairAccessory" or prop == "HatAccessory" or prop == "FaceAccessory" or prop == "FrontAccessory" or prop == "BackAccessory" or prop == "WaistAccessory" then
-                                    desc[prop] = tostring(id)
-                                else
-                                    desc[prop] = id
-                                end
-                                _G._VisibleAvatarPortDescription = desc
-                                local enabledMap = _G._VisibleAvatarPortEnabled or {}
-                                local categoryEnabled = enabledMap[pickerCategory[1]] == true
-                                local equipped = categoryEnabled and equipRominaStyle(id, nil, item.Name) or false
-                                if not equipped then
-                                    pickerHint.Visible = true
-                                    pickerHint.Text = categoryEnabled and "Could not equip this catalog item." or "Turn this category ON first."
-                                end
-                            end
-                        end
-                        pickerSearch.Text = tostring(item.Name or "")
-                        pickerFrame.Visible = false
-                    end)
-                end
-            end
-        end)
-    end)
-    local avatarPortLayout = Instance.new("UIListLayout", avatarPortBody)
-    avatarPortLayout.Padding = UDim.new(0, 3)
-    avatarPortLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    local avatarPortRow = mkRow(pg, 34)
-    mkLabel(avatarPortRow, "Avatar Changer")
-    local avatarPortButton = Instance.new("TextButton", avatarPortRow)
-    avatarPortButton.Size = UDim2.new(0, 58, 0, 24)
-    avatarPortButton.Position = UDim2.new(1, -68, 0.5, -12)
-    avatarPortButton.BackgroundColor3 = Color3.fromRGB(50,50,50)
-    avatarPortButton.TextColor3 = WHITE
-    avatarPortButton.Text = "Open"
-    avatarPortButton.TextSize = 12
-    avatarPortButton.Font = Enum.Font.GothamBold
-    avatarPortButton.AutoButtonColor = true
-    avatarPortButton.ZIndex = 10
-    Instance.new("UICorner", avatarPortButton).CornerRadius = UDim.new(0, 6)
-    local function toggleAvatarPort()
-        avatarPortOpen = not avatarPortOpen
-        avatarPortBody.Visible = avatarPortOpen
-        avatarPortBody.Size = avatarPortOpen and UDim2.new(0,360,0,340) or UDim2.new(0,360,0,0)
-        avatarPortBody.AutomaticSize = Enum.AutomaticSize.None
-        avatarPortButton.Text = avatarPortOpen and "Close" or "Open"
-    end
-    avatarPortButton.MouseButton1Click:Connect(toggleAvatarPort)
-    local avatarPortCategories = {
-        {"Hair", "HairAccessory"}, {"Hats", "HatAccessory"},
-        {"Face", "FaceAccessory"}, {"Shirts", "Shirt"},
-        {"Pants", "Pants"}, {"Front", "FrontAccessory"},
-        {"Back", "BackAccessory"}, {"Waist", "WaistAccessory"},
-    }
-    for _, category in ipairs(avatarPortCategories) do
-        local row = mkRow(avatarPortBody, 30)
-        row.ZIndex = 110
-        mkLabel(row, category[1])
-        local box = Instance.new("TextButton", row)
-        box.Size = UDim2.new(0, 110, 0, 24)
-        box.Position = UDim2.new(1, -120, 0.5, -12)
-        box.BackgroundColor3 = Color3.fromRGB(34,34,34)
-        box.TextColor3 = WHITE
-        box.Text = "PICK"
-        box.Font = Enum.Font.GothamBold
-        box.AutoButtonColor = true
-        box.TextSize = 12
-        box.ZIndex = 10
-        Instance.new("UICorner", box).CornerRadius = UDim.new(0, 5)
-        for _, child in ipairs(row:GetDescendants()) do
-            if child:IsA("GuiObject") then child.ZIndex = 111 end
-        end
-        box.ZIndex = 112
-        local enabled = (_G._VisibleAvatarPortEnabled and _G._VisibleAvatarPortEnabled[category[1]]) == true
-        local toggle = Instance.new("TextButton", row)
-        toggle.Size = UDim2.new(0, 42, 0, 24)
-        toggle.Position = UDim2.new(1, -166, 0.5, -12)
-        toggle.BackgroundColor3 = Color3.fromRGB(54,54,54)
-        toggle.TextColor3 = WHITE
-        toggle.Text = "OFF"
-        toggle.TextSize = 10
-        toggle.Font = Enum.Font.GothamBold
-        toggle.ZIndex = 112
-        Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 5)
-        if enabled then
-            toggle.Text = "ON"
-            toggle.BackgroundColor3 = Color3.fromRGB(25, 150, 95)
-            local saved = selectedByCategory[category[1]]
-            if saved then task.defer(function() equipRominaStyle(saved.id, nil, saved.name) end) end
-        end
-        toggle.MouseButton1Click:Connect(function()
-            enabled = not enabled
-            toggle.Text = enabled and "ON" or "OFF"
-            toggle.BackgroundColor3 = enabled and Color3.fromRGB(25, 150, 95) or Color3.fromRGB(54,54,54)
-            _G._VisibleAvatarPortEnabled = _G._VisibleAvatarPortEnabled or {}
-            _G._VisibleAvatarPortEnabled[category[1]] = enabled
-            saveConfig()
-            local saved = selectedByCategory[category[1]]
-            if enabled and saved then
-                if not equipRominaStyle(saved.id, nil, saved.name) then
-                    pickerHint.Visible = true
-                    pickerHint.Text = "Could not equip the selected " .. category[1] .. "."
-                end
-            elseif not enabled then
-                removeRominaStyle(category[1], saved)
-            end
-        end)
-        box.MouseButton1Click:Connect(function()
-            pickerCategory = category
-            pickerTitle.Text = "Pick " .. category[1]
-            pickerHint.Text = "Search " .. category[1] .. " in the catalog.\nEnter a catalog ID below to select it."
-            pickerFrame.Visible = true
-        end)
-        box.Activated:Connect(function()
-            pickerCategory = category
-            pickerTitle.Text = "Pick " .. category[1]
-            pickerFrame.Visible = true
-        end)
-        pickerSearch.FocusLost:Connect(function(enter)
-            if not enter then return end
-            local id = tonumber(pickerSearch.Text)
-            if not id then return end
-            local char = LP.Character
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-            if not (id and hum) then return end
-            local ok, desc = pcall(function() return hum:GetAppliedDescription() end)
-            if not ok or not desc then return end
-            if category[2] == "HairAccessory" or category[2] == "HatAccessory" or category[2] == "FaceAccessory" or category[2] == "FrontAccessory" or category[2] == "BackAccessory" or category[2] == "WaistAccessory" then
-                desc[category[2]] = tostring(id)
-            else
-                desc[category[2]] = id
-            end
-            -- Client-side ApplyDescription is restricted; keep this port
-            -- ready for the local visual overlay path.
-            _G._VisibleAvatarPortDescription = desc
-            box.Text = tostring(id)
-            pickerFrame.Visible = false
-        end)
-    end
-    mkSectionLbl(pg,"AVATAR PRESETS")
-    local deathspeakerOverlay = nil
-    local deathspeakerFollow = nil
-    local deathspeakerOriginalTransparency = {}
-    local function clearDeathspeakerVisual()
-        if deathspeakerFollow then pcall(function() deathspeakerFollow:Disconnect() end) end
-        deathspeakerFollow = nil
-        if deathspeakerOverlay then pcall(function() deathspeakerOverlay:Destroy() end) end
-        deathspeakerOverlay = nil
-        for part, value in pairs(deathspeakerOriginalTransparency) do
-            if part and part.Parent then part.LocalTransparencyModifier = value end
-        end
-        deathspeakerOriginalTransparency = {}
-    end
-    local function showDeathspeakerVisual()
-        clearDeathspeakerVisual()
-        local char = LP.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not (char and hum) then return false end
-        local ok, desc = pcall(function()
-            return Players:GetHumanoidDescriptionFromOutfitIdAsync(131929437)
-        end)
-        if not ok or not desc then return false end
-        local made, model = pcall(function()
-            return Players:CreateHumanoidModelFromDescriptionAsync(desc, hum.RigType)
-        end)
-        if not made or not model then return false end
-        model.Name = "VisibleDeathspeaker"
-        model.Parent = workspace
-        for _, original in ipairs(char:GetDescendants()) do
-            if original:IsA("BasePart") and original.Name ~= "HumanoidRootPart" then
-                deathspeakerOriginalTransparency[original] = original.LocalTransparencyModifier
-                original.LocalTransparencyModifier = 1
-            end
-        end
-        for _, obj in ipairs(model:GetDescendants()) do
-            if obj:IsA("Humanoid") or obj:IsA("Animator") or obj:IsA("Script") or obj:IsA("LocalScript") then
-                obj:Destroy()
-            elseif obj:IsA("BasePart") then
-                obj.Anchored = true
-                obj.CanCollide = false
-                obj.CanTouch = false
-                obj.CanQuery = false
-                obj.Massless = true
-                if obj.Name == "HumanoidRootPart" then
-                    obj.Transparency = 1
-                    obj.LocalTransparencyModifier = 1
-                end
-            end
-        end
-        deathspeakerOverlay = model
-        model:PivotTo(char:GetPivot())
-        deathspeakerFollow = RunService.RenderStepped:Connect(function()
-            if deathspeakerOverlay and deathspeakerOverlay.Parent and LP.Character then
-                deathspeakerOverlay:PivotTo(LP.Character:GetPivot())
-            end
-        end)
-        return true
-    end
-    mkToggle(pg,"Deathspeaker Preset",function(on)
-        if on then
-            if not showDeathspeakerVisual() then clearDeathspeakerVisual() end
-        else
-            clearDeathspeakerVisual()
-        end
-    end)
+    -- Avatar changer / Deathspeaker / outfit UI removed
     mkSectionLbl(pg,"Visual")
     setAntiLagVisual=mkToggle(pg,"Anti Lag",function(on) if on then enableAntiLag() else disableAntiLag() end;saveConfig() end)
     setAntiDieVisual=mkToggle(pg,"Anti Die",function(on)
@@ -12893,8 +12402,8 @@ local function buildGui()
     mkSectionLbl(kbPage,"Keybinds (PC + Gamepad)")
     mkKBRow(kbPage,"Hide GUI",KB.GuiHide,function() saveConfig() end)
     mkKBRow(kbPage,"Carry Speed",KB.SpeedToggle,function() saveConfig() end)
-    mkKBRow(kbPage,"Lagger Mode",KB.LaggerToggle,function() saveConfig() end)
-    mkKBRow(kbPage,"Lagger Carry",KB.LaggerCarry,function() saveConfig() end)
+    mkKBRow(kbPage,"Custom Mode",KB.LaggerToggle,function() saveConfig() end)
+    mkKBRow(kbPage,"Custom Carry",KB.LaggerCarry,function() saveConfig() end)
     mkKBRow(kbPage,"Auto Bat",KB.AutoBat,function() saveConfig() end)
     mkKBRow(kbPage,"TP Bat",KB.TPBat,function() saveConfig() end)
     mkKBRow(kbPage,"Auto Left",KB.AutoLeft,function() saveConfig() end)
